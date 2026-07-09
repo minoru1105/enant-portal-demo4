@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>シミュレーター</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="container shell">
+      <div class="topbar">
+        <div>
+          <span class="badge">認証済みシミュレーター</span>
+          <h1 class="h2" style="margin-top:12px">シミュレーター連携ページ</h1>
+          <p class="muted">有効なセッションがない場合はログイン画面へ戻します。</p>
+        </div>
+        <div class="right">
+          <a class="btn secondary" href="/mypage/">施工店マイページ</a>
+          <a class="btn secondary" href="/admin/companies/">管理画面</a>
+          <button class="btn primary" id="logoutBtn">ログアウト</button>
+        </div>
+      </div>
+      <div class="notice" id="sessionCard"></div>
+      <div class="grid two">
+        <section class="card">
+          <h2 style="margin-top:0">既存シミュレーターへの連携</h2>
+          <p class="muted">本番ではこのページのボタンまたは自動リダイレクトで、既存のシミュレーターURLへ接続してください。</p>
+          <div class="actions section">
+            <button class="btn primary" id="openExternal">既存シミュレーターを開く</button>
+            <a class="btn secondary" href="/mypage/">マイページを開く</a>
+          </div>
+          <div class="code section">if (!session) location.href = '/?redirect=' + encodeURIComponent(location.pathname);</div>
+        </section>
+        <section class="card">
+          <h2 style="margin-top:0">ルートガード</h2>
+          <ul class="muted">
+            <li>1. localStorage のセッションを確認します。</li>
+            <li>2. セッションがなければログイン画面へ戻します。</li>
+            <li>3. 会社コードとロールを画面側で参照し、表示を切り替えます。</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="/assets/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script>
+    const s = EnantPortal.requireSession();
+    if (s) {
+      const company = EnantPortal.currentCompany() || {};
+      document.getElementById('sessionCard').innerHTML = `ログイン中: <strong>${EnantPortal.escapeHtml(s.name)}</strong> / ${EnantPortal.escapeHtml(company.companyName || s.tenant)} / ロール: ${EnantPortal.escapeHtml(s.role)}`;
+      document.getElementById('logoutBtn').onclick = EnantPortal.logout;
+      document.getElementById('openExternal').onclick = () => {
+        if (window.APP_CONFIG.simulatorExternalUrl) { location.href = window.APP_CONFIG.simulatorExternalUrl; return; }
+        alert('simulatorExternalUrl が未設定のため、この保護ページ上で停止しています。');
+      };
+    }
+  </script>
+</body>
+</html>

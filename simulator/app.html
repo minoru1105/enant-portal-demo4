@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>テスト用シミュレーター</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="container shell">
+      <div class="topbar">
+        <div>
+          <span class="badge">テスト用シミュレーター</span>
+          <h1 class="h2" style="margin-top:12px">シミュレーター画面</h1>
+          <p class="muted">本番の既存シミュレーターURLが未接続でも、遷移確認できる仮画面です。</p>
+        </div>
+        <div class="right">
+          <a class="btn secondary" href="/simulator/">保護ページへ戻る</a>
+          <a class="btn secondary" href="/mypage/">マイページ</a>
+          <a class="btn primary" href="/admin/companies/">管理画面</a>
+        </div>
+      </div>
+      <section class="card">
+        <h2 style="margin-top:0">現在の状態</h2>
+        <div class="notice" id="sessionInfo"></div>
+        <div class="grid two section">
+          <div class="card">
+            <h3 style="margin-top:0">ここで確認できること</h3>
+            <ul class="muted">
+              <li>ログイン後の遷移</li>
+              <li>セッション保持</li>
+              <li>施工店別の表示切替の前提</li>
+              <li>マイページ・管理画面への回遊</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">本番切替時の差し替え箇所</h3>
+            <div class="code">assets/config.js
+simulatorExternalUrl: 'https://既存シミュレーターURL'</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/assets/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script>
+    const s = EnantPortal.requireSession();
+    if (s) {
+      const c = EnantPortal.currentCompany() || {};
+      document.getElementById('sessionInfo').innerHTML = `ログイン中: <strong>${EnantPortal.escapeHtml(s.name)}</strong> / ${EnantPortal.escapeHtml(c.companyName || s.tenant)} / ${EnantPortal.escapeHtml(s.role)}`;
+    }
+  </script>
+</body>
+</html>

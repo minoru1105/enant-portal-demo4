@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>施工店マイページ</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="container shell">
+      <div class="topbar">
+        <div>
+          <span class="badge">施工店マイページ</span>
+          <h1 class="h2" style="margin-top:12px">契約・プラン・人数管理</h1>
+          <p class="muted">画面の自作を減らすため、変更操作は Stripe Customer Portal へ集約しています。</p>
+        </div>
+        <div class="right">
+          <a class="btn secondary" href="/simulator/">シミュレーター</a>
+          <button class="btn primary" id="logoutBtn">ログアウト</button>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="item"><div class="muted">会社名</div><div class="v" id="kCompany">-</div></div>
+        <div class="item"><div class="muted">契約プラン</div><div class="v" id="kPlan">-</div></div>
+        <div class="item"><div class="muted">利用上限</div><div class="v" id="kMax">-</div></div>
+        <div class="item"><div class="muted">現在利用</div><div class="v" id="kActive">-</div></div>
+      </div>
+      <section class="card">
+        <h2 style="margin-top:0">Stripe Customer Portal</h2>
+        <p class="muted">プラン変更、ライセンス追加、解約、カード情報変更は Stripe 標準ポータルへ直接遷移します。</p>
+        <div class="actions section">
+          <button class="btn primary" id="openPortal">契約情報を開く</button>
+          <button class="btn secondary" id="openPortal2">人数・ライセンスを変更</button>
+          <button class="btn secondary" id="openPortal3">解約・カード変更</button>
+        </div>
+        <div class="notice section">Webhook 側では <code>customer.subscription.updated</code> を受け、会社ごとの <code>max_users</code> を更新する実装を同梱しています。</div>
+      </section>
+    </div>
+  </main>
+  <script src="/assets/config.js"></script>
+  <script src="/assets/app.js"></script>
+  <script>
+    const s = EnantPortal.requireSession();
+    if (s) {
+      const c = EnantPortal.currentCompany() || {};
+      document.getElementById('kCompany').textContent = c.companyName || s.tenant;
+      document.getElementById('kPlan').textContent = c.plan || '-';
+      document.getElementById('kMax').textContent = c.maxUsers ?? '-';
+      document.getElementById('kActive').textContent = c.activeUsers ?? '-';
+      document.getElementById('logoutBtn').onclick = EnantPortal.logout;
+      ['openPortal','openPortal2','openPortal3'].forEach(id => {
+        document.getElementById(id).onclick = async () => {
+          try { await EnantPortal.openStripePortal(); } catch (e) { alert(e.message || 'Stripeポータルに移動できませんでした。'); }
+        };
+      });
+    }
+  </script>
+</body>
+</html>
